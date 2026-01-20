@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gestión Pagos Copropiedad</title>
+    <style>
+        body { font-family: Arial; padding: 40px; max-width: 600px; margin: auto; }
+        .container { border: 2px solid #4CAF50; padding: 20px; border-radius: 8px; }
+        input[type="file"] { margin: 20px 0; }
+        button { background: #4CAF50; color: white; padding: 10px 20px; border: none; cursor: pointer; }
+        button:hover { background: #45a049; }
+        #resultado { margin-top: 20px; padding: 15px; background: #f4f4f4; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏢 Gestión de Pagos</h1>
+        <p>Sube el archivo de pagos de la copropiedad</p>
+        
+        <input type="file" id="archivo" accept=".xlsx,.xls,.pdf,.jpg,.jpeg,.png">
+        <br>
+        <button onclick="subirArchivo()">Procesar Archivo</button>
+        
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        async function subirArchivo() {
+            const archivo = document.getElementById('archivo').files[0];
+            const resultado = document.getElementById('resultado');
+            
+            if (!archivo) {
+                resultado.innerHTML = '<p style="color:red">Por favor selecciona un archivo</p>';
+                return;
+            }
+            
+            resultado.innerHTML = '<p>Procesando...</p>';
+            
+            const formData = new FormData();
+            formData.append('archivo', archivo);
+            
+            try {
+                const response = await fetch('http://127.0.0.1:5000/procesar', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const datos = await response.json();
+                
+                if (response.ok) {
+                    resultado.innerHTML = `
+                        <h3 style="color:green">✓ Procesado exitosamente</h3>
+                        <p><strong>Apartamentos en mora:</strong> ${datos.apartamentos_en_mora}</p>
+                        <p><strong>Archivo generado:</strong> ${datos.archivo_reporte}</p>
+                        <p><a href="http://127.0.0.1:5000/descargar/${datos.archivo_reporte}" 
+                              download style="color: blue; text-decoration: underline;">
+                              Descargar Reporte Excel
+                        </a></p>
+                    `;
+                } else {
+                    resultado.innerHTML = `<p style="color:red">Error: ${datos.error}</p>`;
+                }
+            } catch (error) {
+                resultado.innerHTML = `<p style="color:red">Error de conexión: ${error}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
